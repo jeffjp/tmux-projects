@@ -113,8 +113,8 @@ session start and end) and sets window options on its own tmux window,
 found from `$TMUX_PANE`: `@attn` (state), `@attn_mark`, `@attn_since` and
 `@attn_msg` (one line: the question, the tool asking permission, or the last
 line of the reply), and it clears `@attn_seen`. `tmux.conf` shows
-`@attn_mark` and colours it; construct's `bin/ws-status --board` reads the
-rest and prints `new` or `seen` next to each waiting row. Outside tmux it
+`@attn_mark` and colours it; construct's `bin/ws-restart` reads `@attn` to
+restart only windows whose Claude is idle. Outside tmux it
 does nothing. The hook always exits 0 and prints nothing; a call takes about
 40 to 60 ms, most of it starting `jq` and `tmux`.
 
