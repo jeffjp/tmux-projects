@@ -99,7 +99,8 @@ A hook (`@tab-rows-update`) measures the tab text against the terminal width
 (with 10% slack) and sets the session's `@tab_rows` and `status` (rows + 1).
 It runs when a window opens, closes or is renamed, when a client attaches or
 resizes, and on reload; run it by hand after setting a label to re-measure at
-once. Windows split evenly by count, first ones on top. Each row keeps
+once. Windows split evenly by count, first ones on top; a window numbered
+past the last row (a gap from `new-window -t 30`) goes on the last row. Each row keeps
 tmux's default behaviour: click a tab to switch, `<` `>` markers if a row
 still overflows. With a handful of windows it is one tab row plus the info
 row, the same bar as before, so a machine with few windows sees no change.
