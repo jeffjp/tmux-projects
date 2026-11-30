@@ -72,7 +72,9 @@ window list, `prefix <n>` window n, `prefix |` / `prefix -` split panes,
 set, and its name otherwise, cut to 24 characters. The label changes only
 what the tab shows; the window keeps its name, so `select-window -t <name>`
 and any script that finds windows by name keep working. Nothing in this
-repo sets a label: without one every tab looks as before.
+repo sets a label: without one every tab looks as before. The construct hubs
+can store a label per job and set it again after a restore (`ws-open
+--label`, `ws-label`).
 
 ```sh
 tmux set -w @tab_label "4711 fix the login page"      # this window
@@ -156,8 +158,9 @@ session start and end) and sets window options on its own tmux window,
 found from `$TMUX_PANE`: `@attn` (state), `@attn_mark`, `@attn_since` and
 `@attn_msg` (one line: the question, the tool asking permission, or the last
 line of the reply), and it clears `@attn_seen`. `tmux.conf` shows
-`@attn_mark` and colours it; construct's `bin/ws-restart` reads `@attn` to
-restart only windows whose Claude is idle. Outside tmux it
+`@attn_mark` and colours it; a construct-style hub reads `@attn` too (the
+work Mac's `ws-status --board` to show each job's state, the personal Mac's
+`bin/ws-restart` to restart only windows whose Claude is idle). Outside tmux it
 does nothing. The hook always exits 0 and prints nothing; a call takes about
 40 to 60 ms, most of it starting `jq` and `tmux`.
 
