@@ -66,9 +66,51 @@ Inside tmux (prefix is `Ctrl-b`): `prefix g` construct session, `prefix w`
 window list, `prefix <n>` window n, `prefix |` / `prefix -` split panes,
 `prefix r` reload the config. See `CHEATSHEET.md` for the rest.
 
+## Tab labels and tab rows (added 2026-11-30)
+
+**Labels.** A window's tab shows its `@tab_label` window option when one is
+set, and its name otherwise, cut to 24 characters. The label changes only
+what the tab shows; the window keeps its name, so `select-window -t <name>`
+and any script that finds windows by name keep working. Nothing in this
+repo sets a label: without one every tab looks as before.
+
+```sh
+tmux set -w @tab_label "4711 fix the login page"      # this window
+tmux set -w -t web @tab_label "4711 fix the login page"  # window named web
+tmux set -w -u @tab_label                              # back to the name
+tmux set-hook -R @tab-rows-update                      # re-measure rows now
+```
+
+Why an option and not a rename: a script that opens `web` and later looks
+for `web` stops finding it once someone renames the window by hand.
+
+**Rows.** tmux cannot wrap the window list, so with many windows (or long
+labels) the right end used to fall off the bar. The window list now takes as
+many rows as it needs, 1 to 4 (`@tab_rows_max`), with the session name and
+clock on the row right below it:
+
+```text
+ 1:notes   2:4711 fix the login page   3:api   4:4802 cache warmup   5:docs
+ 6:4815 dark mode toggle   7:scratch   8:4820 retry backoff   9:infra
+ main                                              eth  Mon Nov 30  10:14 AM
+```
+
+A hook (`@tab-rows-update`) measures the tab text against the terminal width
+(with 10% slack) and sets the session's `@tab_rows` and `status` (rows + 1).
+It runs when a window opens, closes or is renamed, when a client attaches or
+resizes, and on reload; run it by hand after setting a label to re-measure at
+once. Windows split evenly by count, first ones on top. Each row keeps
+tmux's default behaviour: click a tab to switch, `<` `>` markers if a row
+still overflows. With a handful of windows it is one tab row plus the info
+row, the same bar as before, so a machine with few windows sees no change.
+
+Editing note: the bar formats sit inside `#{?cond,a,b}` conditionals, where
+a comma ends a branch, so styles there are written `#[fg=x bg=y]`, never
+`#[fg=x,bg=y]`.
+
 ## Attention marks (claude-attn, added 2026-11-18)
 
-With several Claude windows open, the window list (row 1) shows which ones
+With several Claude windows open, the window list (the tab rows) shows which ones
 wait on you, so you do not have to cycle through them:
 
 | Mark | Meaning | Clears when |
